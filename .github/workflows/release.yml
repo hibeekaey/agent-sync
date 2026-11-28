@@ -30,7 +30,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: decide
@@ -81,7 +81,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7
       - name: shellcheck
         if: runner.os == 'Linux'
         run: shellcheck bin/agent scripts/*.sh tests/*.sh
@@ -101,7 +101,7 @@ jobs:
       TAG: ${{ needs.check.outputs.tag }}
       PREV: ${{ needs.check.outputs.previous }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: compose the release notes
@@ -151,7 +151,7 @@ jobs:
           cp bin/agent agent
           sha256sum agent > SHA256SUMS
       - name: attest build provenance
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: agent
       - name: attach the assets to the draft
@@ -201,7 +201,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ needs.check.outputs.tag }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7
       - name: the installer fetches, verifies and installs the release
         run: |
           AGENT_SYNC_VERSION="$TAG" PREFIX="$HOME/.smoke" sh install.sh
