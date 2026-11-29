@@ -39,9 +39,7 @@ fixture. It never reads or mutates your real agent configuration. For manual
 testing against a scratch agent root:
 
 ```sh
-AGENT_SYNC_HOME=/tmp/scratch-agents \
-  AGENT_SYNC_SOURCE=/tmp/scratch-canon.md \
-  bin/agent sync --synthesizer deterministic
+make scratch-sync SCRATCH_HOME=/tmp/scratch-agents SCRATCH_SOURCE=/tmp/scratch-canon.md
 ```
 
 ## Releases
