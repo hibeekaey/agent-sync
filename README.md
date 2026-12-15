@@ -1,6 +1,6 @@
 # Agent Sync
 
-![agent-sync: one memory, every agent](docs/social-preview.png)
+![Agent Sync: one memory, every agent](docs/social-preview.png)
 
 **One memory, every agent.** Synchronize durable knowledge, instructions,
 skills, and MCP configurations across AI coding agents, so switching tools

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
+  <title id="title">Agent Sync</title>
+  <desc id="desc">One memory, every agent. Share knowledge and setup across coding agents.</desc>
+  <rect width="1280" height="640" fill="#101010"/>
+  <rect x="40.5" y="40.5" width="1199" height="559" rx="4" fill="none" stroke="#383838"/>
+  <g font-family="DejaVu Sans, sans-serif">
+    <rect x="80" y="79" width="60" height="4" fill="#d08a5e"/>
+    <text x="80" y="118" fill="#dca37f" font-weight="700" font-size="20" letter-spacing="2">KNOWLEDGE CONTINUITY</text>
+    <text x="1200" y="118" text-anchor="end" fill="#b5b5b5" font-size="18" letter-spacing="1">OPEN SOURCE / MIT</text>
+    <text x="80" y="231" font-weight="700" font-size="66" fill="#f9f9f9">Agent Sync</text>
+    <text x="83" y="304" font-size="32" fill="#e2e2e2">One memory, every agent.</text>
+    <text x="83" y="349" font-size="32" fill="#e2e2e2">Share knowledge and setup across coding agents.</text>
+    <text x="83" y="438" font-size="22" fill="#bdbdbd">Memory · Instructions · Skills · MCP</text>
+    <line x1="80" y1="489" x2="1200" y2="489" stroke="#383838"/>
+    <text x="80" y="551" font-size="23" font-weight="700" fill="#e5e5e5">github.com/hibeekaey/agent-sync</text>
+    <text x="1200" y="550" text-anchor="end" font-size="18" fill="#b5b5b5">IBUKUN DAIRO</text>
+  </g>
+  <rect x="984" y="190" width="216" height="216" rx="8" fill="#181818" stroke="#454545"/>
+  <g transform="translate(1020 226) scale(6)" fill="none" stroke="#f2f2f2" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.8C12 2.1 6.8 1.7 6 5.2 3.4 4.9 2.1 7.5 3.2 9.5.4 11.6 1.6 15.2 4.2 15.8c-1 2.8 1.5 5.1 3.9 4.4 1.7 2.1 3.9.5 3.9-1.5V5.8Z"/><path d="M12 5.8c0-3.7 5.2-4.1 6-0.6 2.6-.3 3.9 2.3 2.8 4.3 2.8 2.1 1.6 5.7-1 6.3 1 2.8-1.5 5.1-3.9 4.4-1.7 2.1-3.9.5-3.9-1.5V5.8Z"/><path d="M6 5.2c-.3 2 .6 3.2 2.4 3.7M3.2 9.5c1.6-.2 2.8.6 3.3 2M4.2 15.8c1.8.2 3.2-.6 3.8-2.1M18 5.2c.3 2-.6 3.2-2.4 3.7m5.2.6c-1.6-.2-2.8.6-3.3 2m2.3 4.3c-1.8.2-3.2-.6-3.8-2.1"/></g>
+</svg>
