@@ -1,9 +1,10 @@
-# agent-sync
+# Agent Sync
 
 ![agent-sync: one memory, every agent](docs/social-preview.png)
 
-**One memory, every agent.** Synchronize your AI coding agents' memory, so
-you can stop in one agent and pick up in another.
+**One memory, every agent.** Synchronize durable knowledge, instructions,
+skills, and MCP configurations across AI coding agents, so switching tools
+does not mean starting from scratch.
 
 [![CI](https://github.com/hibeekaey/agent-sync/actions/workflows/ci.yml/badge.svg)](https://github.com/hibeekaey/agent-sync/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/hibeekaey/agent-sync)](https://github.com/hibeekaey/agent-sync/releases)
@@ -25,22 +26,39 @@ you can stop in one agent and pick up in another.
 ![Windsurf](https://img.shields.io/badge/Windsurf-0B100F)
 ![+7 more](https://img.shields.io/badge/%2B7%20more-555555)
 
-Every coding agent accumulates knowledge about you and your projects: Claude
-Code writes memory files, Codex keeps a memory store, Goose keeps memories,
-Cursor and Continue collect rules. Each lives in its own silo, so switching
-agents means starting over. `agent sync` breaks the silos with a three-stage
-round trip:
+## Why Agent Sync
 
-1. **Gather**: read every agent's own memory stores.
-2. **Synthesize**: fold them into one synthesized memory file. Claude does
-   the semantic merge when available, then Codex; if neither is usable, the
-   deterministic marker-delimited merge remains.
-3. **Redistribute**: write the result to every installed agent's global
-   instructions slot.
+Your knowledge should not belong to a single coding agent. Claude Code
+accumulates memory, Codex maintains a memory store, and tools such as
+Cursor, Continue, and Goose maintain their own rules or memories. If those
+stores stay separate, you must repeatedly teach each agent your engineering
+practices, preferences, project context, and past decisions.
 
-After a sync, every agent knows what every agent has learned. Unlike
-one-way rules generators, the loop is bidirectional: what your agents learn
-flows back into the canon.
+Agent Sync creates a reusable shared memory document instead of treating
+one vendor's instructions as a permanent silo:
+
+1. **Gather:** read supported native memory stores and rules.
+2. **Synthesize:** fold the gathered knowledge into one maintained memory
+   document. Use Claude, then Codex, for semantic synthesis in automatic
+   mode, with a deterministic merge as the fallback.
+3. **Redistribute:** write the document to the supported global instruction
+   locations of the selected installed agents.
+
+The loop is bidirectional for supported memory sources: newly learned facts
+can flow back into the shared document on subsequent syncs. Six agent
+families currently supply native memory or rules; 17 targets can receive
+global instructions. Those tools consume the shared document according to
+their own instruction mechanisms.
+
+Beyond memory, Agent Sync maintains a shared MCP server registry, copies
+skills without overwriting unmanaged collisions, links project instructions,
+and imports version-pinned memory packs. You can change your coding agent
+without rebuilding all of that setup from scratch.
+
+Agent Sync is a local CLI, not a live conversation replication service or
+a cross-machine agent runtime. It shares durable knowledge and supported
+configuration, not complete chat histories, process state, or credentials
+and permissions by default.
 
 | Verb | What it does |
 | --- | --- |
@@ -62,6 +80,9 @@ flows back into the canon.
 Target filtering: `--only claude,codex` / `--skip qwen` flags on `sync`,
 `apply` and `compact`; the `AGENT_SYNC_ONLY` / `AGENT_SYNC_SKIP` environment
 variables additionally apply to `status`, `diff`, `skills sync` and `mcp sync`.
+These filters select targets; they do not restrict the native memory stores
+gathered into the global document. See [SECURITY.md](SECURITY.md) before
+syncing memories from different organizations or trust domains.
 
 The edit loop: `agent gather`, edit the staged files in one place, `agent
 apply`. Your edits land back in each agent's own store, get folded into the
@@ -114,6 +135,27 @@ make install PREFIX=~/.local # per-user, no sudo
 POSIX sh only, using standard Unix utilities available on macOS and Linux.
 Memory packs require `curl` and `tar`; semantic synthesis requires a configured
 Claude Code or Codex CLI unless deterministic mode is selected.
+
+## First sync
+
+Agent Sync uses your existing global memory document (by default
+`~/.claude/CLAUDE.md`) as the starting point. Create it if it does not exist,
+or point `AGENT_SYNC_SOURCE` to your own document. Preserve existing
+instructions rather than replacing them with an empty file.
+
+```sh
+agent targets
+agent sync --dry-run --synthesizer deterministic
+agent sync --synthesizer deterministic
+agent status
+```
+
+Review the existing document and the native memory sources before syncing.
+Use `agent gather` to stage the memories for review if needed. Deterministic
+mode makes no synthesis model calls; once you are comfortable with the
+content and provider permissions, use `agent sync` for semantic synthesis.
+Use the [walkthrough](docs/walkthrough.md) for examples of the full edit,
+sync, and verification loop.
 
 ## Supported agents
 
@@ -181,7 +223,7 @@ takes minutes.
 | Selection | Behaviour |
 | --- | --- |
 | `auto` (default) | Try Claude, then Codex, then retain the deterministic merge |
-| `claude` / `codex` | Require that CLI and use its configured default model |
+| `claude` / `codex` | Require the selected CLI, try its Agent Sync model ladder, and retain the deterministic merge if all models fail |
 | `deterministic` | No model; refreshed marker-delimited imports |
 | Custom command | `AGENT_SYNC_SYNTHESIZER` reading a prompt on stdin, printing the document |
 
@@ -200,8 +242,8 @@ and long id of the document still present), the previous file is kept at
 merge. A recursion guard stops a synthesizer-spawned agent from re-entering
 agent-sync.
 
-The script decides the model, so a sync behaves the same on every machine
-whatever each CLI is set to interactively. Each vendor has a ladder, tried
+Agent Sync selects the models and reasoning effort independently of the
+interactive CLI's defaults. Each vendor has a configurable ladder, tried
 in order until one produces a document the checks accept:
 
 | Vendor | Models | Effort |
@@ -395,6 +437,28 @@ Beyond memory, `agent` syncs the rest of your agent setup:
   an OpenCode plugin under `~/.config/opencode/plugin`), printed for you to
   paste, never installed behind your back.
 
+## Related projects
+
+The projects below address different needs of a team working with AI
+coding agents. None is required by Agent Sync.
+
+| Project | Problem it solves |
+| --- | --- |
+| [Agentic Engineering](https://github.com/hibeekaey/agentic-engineering) | Define engineering principles and specialist responsibilities so agents can discover, maintain, secure, and evolve an engineering ecosystem. |
+| **Agent Sync** | Preserve and share durable knowledge and supported agent configuration. |
+| [Fleet](https://github.com/hibeekaey/fleet) | Coordinate persistent Claude Code sessions through a shared ledger of requests, assignments, messages, and progress. |
+
+Use Agent Sync for knowledge continuity when switching between agents or
+preparing collaborators on the same machine. Use the
+[coordination protocol](docs/coordination.md) for bounded cross-agent
+assignments, or Fleet when long-running sessions and durable coordination
+records are useful. Agentic Engineering can supply the operating
+instructions for either approach.
+
+The [companion-project guide](https://github.com/hibeekaey/agentic-engineering/blob/main/docs/using-together.md)
+shows one optional way to combine the three. Configure each project
+independently, and keep shared knowledge within its authorized scope.
+
 ## Roadmap
 
 - Hook-based automatic session capture into the canon (beyond re-sync)
@@ -406,7 +470,7 @@ Beyond memory, `agent` syncs the rest of your agent setup:
 
 | Item | Note |
 | --- | --- |
-| Privacy | Memory files and MCP credentials can contain private context. Keep the synthesized file, gathered output, MCP state and snippets out of public repositories; deterministic synthesis keeps memory out of model calls. |
+| Privacy | Global synchronization can combine project memories from different sources. Share only within an authorized trust domain. Keep memory, gathered output, MCP state, and snippets private; deterministic synthesis makes no model calls. See [SECURITY.md](SECURITY.md). |
 | Synthesized source | `AGENT_SYNC_SOURCE` overrides its location. When it lives elsewhere, sync redistributes it to Claude too. |
 | Test isolation | `AGENT_SYNC_HOME` points the tool at a fixture root; `make test` never touches your real config. |
 | Colour | Status output is coloured on a terminal and plain everywhere else, so pipes, cron and CI keep the exact bytes they had. `--no-color` or `NO_COLOR` turns it off; `--color=always` or `FORCE_COLOR` keeps it through a pipe or a pager. Escapes never reach a file. |

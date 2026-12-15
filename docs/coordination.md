@@ -4,6 +4,15 @@
 is the companion protocol: how two separate agents (say Claude Code and
 Codex) work the same task without corrupting each other's state.
 
+This protocol is for bounded assignments with a defined deliverable and
+short-lived workers. If you want agents to maintain an entire engineering
+ecosystem, [Agentic Engineering](https://github.com/hibeekaey/agentic-engineering)
+provides instructions for discovery, specialist responsibilities, research,
+and engineering judgment. If the work needs persistent Claude Code
+sessions with a shared assignment ledger and progress tracking,
+[Fleet](https://github.com/hibeekaey/fleet) provides that coordination
+infrastructure. Neither project is required to use this protocol.
+
 ## The model
 
 One agent is the **coordinator**: it owns the task definition, reviews

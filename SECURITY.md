@@ -27,6 +27,16 @@ same document on standard input.
 
 Memory files can contain private context. Treat the synthesized file,
 everything `gather` stages, and synthesizer input or output as sensitive.
+
+Global sync gathers supported native memory stores, including project
+memories, into a shared global instruction document. The `--only` and
+`--skip` target filters are not a boundary on what memory is gathered.
+Keep unrelated organizations or trust domains in appropriately isolated
+user environments; do not use target filtering as a substitute for that
+isolation. Review what is shared and which accounts may process it before
+syncing. Deterministic mode avoids synthesis model calls, but the resulting
+instructions are still available to recipient agents.
+
 MCP registry specifications can contain environment values and HTTP headers;
 they are stored with private permissions, but `agent mcp snippet` prints them
 for manual pasting. Do not publish MCP state or snippet output.
