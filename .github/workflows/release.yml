@@ -168,15 +168,22 @@ jobs:
     steps:
       - name: bump the Homebrew formula
         env:
-          TAP_TOKEN: ${{ secrets.TAP_TOKEN }}
+          # A deploy key with write access to hibeekaey/homebrew-tap alone, so this public repository holds no personal
+          # access token (19 Dec 2026). GitHub's ed25519 host key is pinned (api.github.com/meta).
+          TAP_DEPLOY_KEY: ${{ secrets.TAP_DEPLOY_KEY }}
         run: |
-          if [ -z "$TAP_TOKEN" ]; then
-            echo "TAP_TOKEN secret not set; skipping the tap bump"
+          if [ -z "$TAP_DEPLOY_KEY" ]; then
+            echo "TAP_DEPLOY_KEY secret not set; skipping the tap bump"
             exit 0
           fi
           URL="https://github.com/${GITHUB_REPOSITORY}/archive/refs/tags/${TAG}.tar.gz"
           SHA=$(curl -fsSL "$URL" | sha256sum | cut -d' ' -f1)
-          git clone "https://x-access-token:${TAP_TOKEN}@github.com/hibeekaey/homebrew-tap.git" tap
+          known_hosts="$RUNNER_TEMP/github_known_hosts"
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$known_hosts"
+          eval "$(ssh-agent -s)" > /dev/null
+          printf '%s\n' "$TAP_DEPLOY_KEY" | ssh-add - 2> /dev/null
+          export GIT_SSH_COMMAND="ssh -o UserKnownHostsFile=$known_hosts -o StrictHostKeyChecking=yes"
+          git clone git@github.com:hibeekaey/homebrew-tap.git tap
           cd tap
           sed -i "s|url \".*\"|url \"$URL\"|; s|sha256 \".*\"|sha256 \"$SHA\"|" Formula/agent-sync.rb
           if git diff --quiet; then
