@@ -319,4 +319,29 @@ assert_not_contains "$CANON" 'nothing in flight'
 grep -q 'v9.9.9' "$CANON" && fail 'a status-only import was folded into the file'
 [ "$(claude_calls)" -eq 1 ] || fail 'a no-op fold should be accepted, not retried down the rungs'
 
+# An import many times the size of the curated file must not trip the size
+# floor: the fold drops it whether or not a section changes.
+big_import() {
+  i=0
+  while [ "$i" -lt 400 ]; do echo "status line $i"; i=$((i + 1)); done
+}
+big_import >"$CLAUDE_A"
+: >"$SYNTH_LOG"
+run_fold sync >"$TEST_ROOT/big-noop.out" 2>&1
+assert_not_contains "$CANON" 'agent-sync:begin imported'
+[ "$(claude_calls)" -eq 1 ] || fail 'a large status-only import was refused by the size floor'
+
+cat >"$MOCK_BIN/claude" <<'BIGMOCK'
+#!/bin/sh
+printf 'claude %s\n' "$*" >>"$SYNTH_LOG"
+cat >/dev/null
+printf '## Promoted from big\n\n- one durable lesson\n'
+BIGMOCK
+{ big_import; echo 'one more line'; } >"$CLAUDE_A"
+: >"$SYNTH_LOG"
+run_fold sync >"$TEST_ROOT/big-fold.out" 2>&1
+assert_not_contains "$CANON" 'agent-sync:begin imported'
+assert_contains "$CANON" 'one durable lesson'
+[ "$(claude_calls)" -eq 1 ] || fail 'a fold of a large import was refused by the size floor'
+
 echo 'fold tests passed'

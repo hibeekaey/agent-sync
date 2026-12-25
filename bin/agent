@@ -16,7 +16,7 @@ if [ "${AGENT_SYNC_ACTIVE:-0}" = "1" ]; then
   exit 0
 fi
 
-VERSION="1.13.0"
+VERSION="1.13.1"
 AGENT_HOME="${AGENT_SYNC_HOME:-$HOME}"
 DEFAULT_SRC="$AGENT_HOME/.claude/CLAUDE.md"
 SRC="${AGENT_SYNC_SOURCE:-$DEFAULT_SRC}"
@@ -867,10 +867,13 @@ try_synthesizer() {
   invoke_synthesizer "$kind" "$prompt" "$out" "$ts_model" || return 1
   strip_synth_preamble "$out"
   FOLD_WAS_NOOP=0
+  ts_floor="$SRC"
   if [ "$SYNTH_SCOPE" = fold ]; then
     fold_assemble "$out" || return 1
+    # A fold always drops the import blocks, so they must not count as loss.
+    ts_floor="$FOLD_SRC/context"
   fi
-  valid_synth_output "$out" "$SRC" || return 1
+  valid_synth_output "$out" "$ts_floor" || return 1
   ensure_private_tmp
   # A no-op fold emitted the context verbatim, so the only identifiers it can
   # be "missing" are the ones the dropped import brought — which is what the
