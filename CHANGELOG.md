@@ -6,6 +6,15 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.13.1] - 2026-12-25
+
+### Fixed
+
+- A fold is no longer refused as too short when the imported memories are much
+  larger than the curated file. The size floor counted the import blocks a fold
+  always drops, so once the file was small every sync failed on each model and
+  left the raw import in place.
+
 ## [1.13.0] - 2026-10-25
 
 ### Added
